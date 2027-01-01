@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#07080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="FaceSwap Studio — AI face swap video, lokal i Safari." />
+  <title>FaceSwap Studio</title>
+  <style>
+:root {
+  --bg: #07080c;
+  --bg-elev: #0e1018;
+  --panel: #12151f;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #e8eaf0;
+  --muted: #8b92a8;
+  --accent: #7c5cff;
+  --accent-2: #22d3ee;
+  --accent-grad: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+  --danger: #ff5c7a;
+  --ok: #34d399;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --font: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --header-h: 56px;
+  --bar-h: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+}
+
+html, body {
+  min-height: 100%;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+body {
+  overflow-x: hidden;
+  padding-bottom: calc(var(--bar-h) + var(--safe-bottom));
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Prevent iOS zoom on inputs */
+select, input, textarea, button {
+  font-size: 16px;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 15%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-glow {
+  position: fixed;
+  width: 90vw;
+  height: 40vh;
+  top: -5%;
+  left: 5%;
+  background: radial-gradient(circle, rgba(124, 92, 255, 0.2), transparent 65%);
+  filter: blur(36px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header, .main, .footer, .mobile-bar { position: relative; z-index: 1; }
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--header-h);
+  padding: calc(0.65rem + var(--safe-top)) 1rem 0.65rem;
+  padding-left: calc(1rem + var(--safe-left));
+  padding-right: calc(1rem + var(--safe-right));
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(7, 8, 12, 0.82);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.logo-mark { color: var(--accent-2); font-size: 1.15rem; }
+
+.logo-text .accent {
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nav-pills {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pill {
+  font-size: 0.68rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: rgba(255,255,255,0.03);
+  white-space: nowrap;
+}
+
+.pill.active {
+  color: #fff;
+  border-color: rgba(124, 92, 255, 0.5);
+  background: rgba(124, 92, 255, 0.18);
+}
+
+/* ---------- Main ---------- */
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  padding-left: calc(1rem + var(--safe-left));
+  padding-right: calc(1rem + var(--safe-right));
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.hero h1 {
+  font-size: clamp(1.55rem, 6vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.45rem;
+}
+
+.subtitle {
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0 auto;
+  font-size: 0.95rem;
+  padding: 0 0.25rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.panel-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.85rem;
+  font-weight: 600;
+}
+
+/* Side-by-side upload tiles on mobile */
+.upload-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.dropzone {
+  position: relative;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  min-height: 120px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dropzone:active { transform: scale(0.99); }
+
+.dropzone:hover, .dropzone.dragover, .dropzone:focus-visible {
+  border-color: var(--accent);
+  background: rgba(124, 92, 255, 0.08);
+  outline: none;
+}
+
+.dropzone.has-media {
+  border-style: solid;
+  min-height: auto;
+  grid-column: 1 / -1; /* full width when media loaded on mobile */
+}
+
+.drop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem 0.5rem;
+  text-align: center;
+  pointer-events: none;
+  min-height: 120px;
+}
+
+.drop-icon { font-size: 1.5rem; line-height: 1; }
+.drop-title { font-weight: 600; font-size: 0.9rem; }
+.drop-hint { font-size: 0.7rem; color: var(--muted); line-height: 1.3; padding: 0 0.25rem; }
+
+.media-preview {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: #000;
+}
+
+.face-preview { max-height: 200px; margin: 0 auto; }
+
+.media-meta {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  padding: 0.45rem 0.6rem;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.35);
+  word-break: break-all;
+}
+
+/* Quick action chips */
+.source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.chip-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip-btn:active {
+  background: rgba(124, 92, 255, 0.2);
+  border-color: var(--accent);
+}
+
+/* Settings accordion */
+.options-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.options-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.options-summary::-webkit-details-marker { display: none; }
+
+.options-summary::after {
+  content: "▾";
+  color: var(--muted);
+  font-size: 0.85rem;
+  transition: transform 0.2s;
+}
+
+.options-details:not([open]) .options-summary::after {
+  transform: rotate(-90deg);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0 1rem 1rem;
+}
+
+.opt {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.opt > span:first-child {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.opt select,
+.opt input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  min-height: 44px;
+}
+
+.opt input[type="range"] {
+  min-height: 36px;
+  height: 36px;
+}
+
+.opt select {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  font-family: var(--font);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b92a8' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  padding-right: 2rem;
+}
+
+.opt-val {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--accent-2);
+  justify-self: end;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.85rem 1.1rem;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  text-decoration: none;
+  color: #fff;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn.primary {
+  background: var(--accent-grad);
+  box-shadow: 0 8px 28px rgba(124, 92, 255, 0.35);
+  margin-bottom: 0.55rem;
+}
+
+.btn.primary:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  flex-direction: row;
+  font-weight: 500;
+  font-size: 0.92rem;
+  min-height: 48px;
+  padding: 0.65rem;
+  margin-bottom: 0;
+}
+
+.btn.ghost:active { color: var(--text); border-color: var(--muted); }
+
+.btn-sub {
+  font-size: 0.68rem;
+  font-weight: 400;
+  opacity: 0.85;
+  margin-top: 0.1rem;
+}
+
+.desktop-actions { display: none; }
+
+/* Stage / result */
+.stage {
+  position: relative;
+  background: #000;
+  border-radius: var(--radius-sm);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 16 / 10;
+  max-height: 55vh;
+}
+
+.stage-empty {
+  text-align: center;
+  padding: 1.25rem;
+  color: var(--muted);
+  max-width: 280px;
+  font-size: 0.92rem;
+}
+
+.stage-empty-icon {
+  font-size: 1.75rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+.stage-empty .tiny {
+  font-size: 0.72rem;
+  margin-top: 0.6rem;
+  opacity: 0.75;
+}
+
+.result-video, #processCanvas {
+  width: 100%;
+  height: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  display: block;
+  background: #000;
+}
+
+.progress-wrap {
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  background: rgba(10, 12, 20, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.progress-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-grad);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.progress-text {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.result-actions .btn {
+  margin: 0;
+  flex-direction: row;
+  min-height: 48px;
+}
+
+.log {
+  margin-top: 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  max-height: 100px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+.log .ok { color: var(--ok); }
+.log .err { color: var(--danger); }
+.log .info { color: var(--accent-2); }
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+.info-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+}
+
+.info-card h3 {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.info-card p {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.footer {
+  text-align: center;
+  padding: 1.25rem 1rem 1.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Mobile sticky bar ---------- */
+.mobile-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 0.85fr 1.4fr;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  padding-bottom: calc(0.65rem + var(--safe-bottom));
+  padding-left: calc(0.85rem + var(--safe-left));
+  padding-right: calc(0.85rem + var(--safe-right));
+  background: rgba(7, 8, 12, 0.92);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 -12px 40px rgba(0,0,0,0.4);
+}
+
+.mobile-bar .btn { margin: 0; }
+.mobile-bar .bar-start { margin-bottom: 0; }
+.mobile-bar .bar-reset {
+  min-height: 52px;
+  font-size: 0.88rem;
+}
+
+/* Show sticky bar height offset on body for mobile */
+@media (max-width: 899px) {
+  :root { --bar-h: 72px; }
+  .hide-xs { display: none !important; }
+}
+
+/* ---------- Tablet+ ---------- */
+@media (min-width: 600px) {
+  .upload-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dropzone.has-media {
+    grid-column: auto;
+  }
+
+  .opt {
+    grid-template-columns: 100px 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .opt > span:first-child { margin: 0; }
+
+  .result-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .source-actions .chip-btn {
+    flex: 0 1 auto;
+  }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 900px) {
+  :root { --bar-h: 0px; }
+
+  .mobile-bar { display: none; }
+
+  .desktop-actions { display: block; }
+
+  body { padding-bottom: 0; }
+
+  .header {
+    padding: 1rem 2rem;
+    padding-top: calc(1rem + var(--safe-top));
+  }
+
+  .main {
+    padding: 2rem 1.5rem 3.5rem;
+  }
+
+  .hero { margin-bottom: 2rem; }
+
+  .subtitle { font-size: 1.05rem; }
+
+  .workspace {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.25rem;
+  }
+
+  .panel { padding: 1.25rem; }
+
+  .upload-row {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .dropzone {
+    min-height: 140px;
+    margin-bottom: 0;
+  }
+
+  .dropzone.has-media { grid-column: auto; }
+
+  .drop-inner { min-height: 140px; padding: 1.5rem; }
+
+  .source-actions { display: none; } /* dropzones enough on desktop */
+
+  .options-details {
+    background: transparent;
+    border: none;
+  }
+
+  .options-summary {
+    display: none; /* always show options on desktop */
+  }
+
+  .options-details[open] .options,
+  .options-details .options {
+    display: flex !important;
+    padding: 0;
+    margin: 0.25rem 0 1rem;
+  }
+
+  .options-details { margin-bottom: 0; }
+
+  .stage {
+    min-height: 320px;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .result-video, #processCanvas {
+    max-height: 420px;
+    height: auto;
+  }
+
+  .info-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .btn.primary:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 32px rgba(124, 92, 255, 0.45);
+  }
+}
+
+/* Landscape phones */
+@media (max-height: 480px) and (orientation: landscape) {
+  .hero { display: none; }
+  .stage { min-height: 160px; max-height: 50vh; aspect-ratio: auto; }
+  .info-grid { display: none; }
+  .footer { display: none; }
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+  /* single-file: hide broken relative icons if any */
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="header">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">◈</span>
+      <span class="logo-text">FaceSwap<span class="accent">Studio</span></span>
+    </div>
+    <nav class="nav-pills" aria-label="Status">
+      <span class="pill active">Video</span>
+      <span class="pill">≤15s</span>
+      <span class="pill hide-xs">Lokal</span>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <h1>AI Face Swap</h1>
+      <p class="subtitle">
+        Video + portrett → nytt ansikt. Filmscener, klipp, hva som helst.
+        Kjører lokalt på enheten.
+      </p>
+    </section>
+
+    <section class="workspace">
+      <div class="panel upload-panel">
+        <h2 class="panel-title">1. Kilder</h2>
+
+        <div class="upload-row">
+          <div class="dropzone" id="videoDrop" data-type="video" role="button" tabindex="0" aria-label="Velg video">
+            <input type="file" id="videoInput" accept="video/*" hidden />
+            <div class="drop-inner" id="videoDropInner">
+              <div class="drop-icon" aria-hidden="true">🎬</div>
+              <div class="drop-title">Video</div>
+              <div class="drop-hint">Maks 15 sek · trykk for galleri</div>
+            </div>
+            <video id="videoPreview" class="media-preview" muted playsinline controls hidden></video>
+            <div class="media-meta" id="videoMeta" hidden></div>
+          </div>
+
+          <div class="dropzone" id="faceDrop" data-type="image" role="button" tabindex="0" aria-label="Velg ansiktsbilde">
+            <input type="file" id="faceInput" accept="image/*" hidden />
+            <div class="drop-inner" id="faceDropInner">
+              <div class="drop-icon" aria-hidden="true">👤</div>
+              <div class="drop-title">Ansikt</div>
+              <div class="drop-hint">Portrett · trykk for bilde</div>
+            </div>
+            <img id="facePreview" class="media-preview face-preview" alt="Ansikt" hidden />
+            <div class="media-meta" id="faceMeta" hidden></div>
+          </div>
+        </div>
+
+        <div class="source-actions" id="sourceActions">
+          <button type="button" class="chip-btn" id="pickVideoBtn">📁 Velg video</button>
+          <button type="button" class="chip-btn" id="pickFaceBtn">🖼️ Velg ansikt</button>
+          <button type="button" class="chip-btn" id="cameraFaceBtn">📷 Ta bilde</button>
+        </div>
+        <input type="file" id="cameraFaceInput" accept="image/*" capture="user" hidden />
+
+        <details class="options-details" open>
+          <summary class="options-summary">Innstillinger</summary>
+          <div class="options">
+            <label class="opt">
+              <span>Swap-styrke</span>
+              <input type="range" id="blendStrength" min="40" max="100" value="85" />
+              <span class="opt-val" id="blendVal">85%</span>
+            </label>
+            <label class="opt">
+              <span>FPS</span>
+              <select id="exportFps">
+                <option value="10">10 (raskest)</option>
+                <option value="12">12</option>
+                <option value="15" selected>15</option>
+                <option value="20">20</option>
+                <option value="24">24 (film)</option>
+              </select>
+            </label>
+            <label class="opt">
+              <span>Oppløsning</span>
+              <select id="maxRes">
+                <option value="360">360p (mobil)</option>
+                <option value="480">480p</option>
+                <option value="720" selected>720p</option>
+                <option value="1080">1080p</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <div class="desktop-actions">
+          <button class="btn primary" id="startBtn" disabled>
+            <span class="btn-label">Start face swap</span>
+            <span class="btn-sub">Krever video + ansikt</span>
+          </button>
+          <button class="btn ghost" id="resetBtn" type="button">Nullstill</button>
+        </div>
+      </div>
+
+      <div class="panel result-panel">
+        <h2 class="panel-title">2. Resultat</h2>
+
+        <div class="stage" id="stage">
+          <div class="stage-empty" id="stageEmpty">
+            <div class="stage-empty-icon" aria-hidden="true">⚡</div>
+            <p>Last opp video og ansikt, trykk <strong>Start</strong>.</p>
+            <p class="tiny">Alt kjører lokalt — filene forlater ikke telefonen.</p>
+          </div>
+
+          <canvas id="processCanvas" hidden></canvas>
+          <video id="resultVideo" class="result-video" controls playsinline hidden></video>
+
+          <div class="progress-wrap" id="progressWrap" hidden>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-text" id="progressText">Laster modeller…</div>
+          </div>
+        </div>
+
+        <div class="result-actions" id="resultActions" hidden>
+          <a class="btn primary" id="downloadBtn" download="faceswap-result.webm">Last ned</a>
+          <button class="btn ghost" id="reprocessBtn" type="button">Kjør på nytt</button>
+        </div>
+
+        <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <article class="info-card">
+        <h3>iPhone</h3>
+        <p>Bruk 360p/480p og 10–12 fps. Hold skjermen på. Safari kan ha begrenset video-eksport.</p>
+      </article>
+      <article class="info-card">
+        <h3>Film / TV / spill</h3>
+        <p>Ingen innholdsblokkering. Du er selv ansvarlig for rettigheter og bruk.</p>
+      </article>
+      <article class="info-card">
+        <h3>Lokal</h3>
+        <p>Video og bilde behandles i nettleseren. ML-modeller lastes fra CDN første gang (trenger nett).</p>
+      </article>
+    </section>
+  </main>
+
+  <div class="mobile-bar" id="mobileBar">
+    <button class="btn ghost bar-reset" id="resetBtnMobile" type="button">Nullstill</button>
+    <button class="btn primary bar-start" id="startBtnMobile" disabled>
+      <span class="btn-label">Start swap</span>
+      <span class="btn-sub">Video + ansikt</span>
+    </button>
+  </div>
+
+  <footer class="footer">
+    <span>FaceSwap Studio · én HTML-fil · ingen server</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+  <script>
+/**
+ * FaceSwap Studio — client-side video face swap (mobile + desktop)
+ * Uses @vladmandic/face-api in the browser. No server upload.
+ */
+
+(() => {
+  "use strict";
+
+  const MAX_DURATION_SEC = 15;
+  const MODEL_URL =
+    "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model";
+
+  const isMobile =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && window.matchMedia("(max-width: 900px)").matches);
+
+  // DOM
+  const videoInput = document.getElementById("videoInput");
+  const faceInput = document.getElementById("faceInput");
+  const cameraFaceInput = document.getElementById("cameraFaceInput");
+  const videoDrop = document.getElementById("videoDrop");
+  const faceDrop = document.getElementById("faceDrop");
+  const videoDropInner = document.getElementById("videoDropInner");
+  const faceDropInner = document.getElementById("faceDropInner");
+  const videoPreview = document.getElementById("videoPreview");
+  const facePreview = document.getElementById("facePreview");
+  const videoMeta = document.getElementById("videoMeta");
+  const faceMeta = document.getElementById("faceMeta");
+  const startBtn = document.getElementById("startBtn");
+  const startBtnMobile = document.getElementById("startBtnMobile");
+  const resetBtn = document.getElementById("resetBtn");
+  const resetBtnMobile = document.getElementById("resetBtnMobile");
+  const pickVideoBtn = document.getElementById("pickVideoBtn");
+  const pickFaceBtn = document.getElementById("pickFaceBtn");
+  const cameraFaceBtn = document.getElementById("cameraFaceBtn");
+  const blendStrength = document.getElementById("blendStrength");
+  const blendVal = document.getElementById("blendVal");
+  const exportFps = document.getElementById("exportFps");
+  const maxRes = document.getElementById("maxRes");
+  const stageEmpty = document.getElementById("stageEmpty");
+  const processCanvas = document.getElementById("processCanvas");
+  const resultVideo = document.getElementById("resultVideo");
+  const progressWrap = document.getElementById("progressWrap");
+  const progressFill = document.getElementById("progressFill");
+  const progressText = document.getElementById("progressText");
+  const resultActions = document.getElementById("resultActions");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const reprocessBtn = document.getElementById("reprocessBtn");
+  const logEl = document.getElementById("log");
+  const stage = document.getElementById("stage");
+
+  /** @type {File|null} */
+  let videoFile = null;
+  /** @type {File|null} */
+  let faceFile = null;
+  /** @type {string|null} */
+  let videoObjectUrl = null;
+  /** @type {string|null} */
+  let faceObjectUrl = null;
+  /** @type {string|null} */
+  let resultObjectUrl = null;
+  /** @type {Blob|null} */
+  let resultBlob = null;
+
+  let modelsReady = false;
+  let modelsLoading = false;
+  let processing = false;
+  let sourceFace = null;
+  /** @type {WakeLockSentinel|null} */
+  let wakeLock = null;
+
+  // Mobile-friendly defaults
+  if (isMobile) {
+    exportFps.value = "12";
+    maxRes.value = "480";
+  }
+
+  function log(msg, kind = "info") {
+    const line = document.createElement("div");
+    line.className = kind;
+    const t = new Date().toLocaleTimeString("no-NO", { hour12: false });
+    line.textContent = `[${t}] ${msg}`;
+    logEl.prepend(line);
+  }
+
+  function setProgress(pct, text) {
+    progressFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (text) progressText.textContent = text;
+  }
+
+  function setStartButtons(disabled, subText) {
+    for (const btn of [startBtn, startBtnMobile]) {
+      if (!btn) continue;
+      btn.disabled = disabled;
+      const sub = btn.querySelector(".btn-sub");
+      if (sub && subText != null) sub.textContent = subText;
+    }
+  }
+
+  function updateStartState() {
+    const ok = !!(videoFile && faceFile) && !processing;
+    const sub = processing
+      ? "Jobber…"
+      : ok
+        ? isMobile
+          ? "Klar"
+          : "Klar · kjører i nettleseren"
+        : "Video + ansikt";
+    setStartButtons(!ok, sub);
+  }
+
+  function revoke(url) {
+    if (url) URL.revokeObjectURL(url);
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+        });
+      }
+    } catch (_) {
+      /* optional */
+    }
+  }
+
+  async function releaseWakeLock() {
+    try {
+      await wakeLock?.release();
+    } catch (_) {
+      /* */
+    }
+    wakeLock = null;
+  }
+
+  function wireDrop(zone, input, type) {
+    const openPicker = () => input.click();
+
+    zone.addEventListener("click", (e) => {
+      if (e.target.tagName === "VIDEO" || e.target.tagName === "IMG") return;
+      openPicker();
+    });
+    zone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openPicker();
+      }
+    });
+    zone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      zone.classList.add("dragover");
+    });
+    zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("dragover");
+      const f = e.dataTransfer?.files?.[0];
+      if (f) handleFile(f, type);
+    });
+    input.addEventListener("change", () => {
+      const f = input.files?.[0];
+      if (f) handleFile(f, type);
+    });
+  }
+
+  wireDrop(videoDrop, videoInput, "video");
+  wireDrop(faceDrop, faceInput, "image");
+
+  pickVideoBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    videoInput.click();
+  });
+  pickFaceBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    faceInput.click();
+  });
+  cameraFaceBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    cameraFaceInput?.click();
+  });
+  cameraFaceInput?.addEventListener("change", () => {
+    const f = cameraFaceInput.files?.[0];
+    if (f) handleFile(f, "image");
+  });
+
+  blendStrength.addEventListener("input", () => {
+    blendVal.textContent = `${blendStrength.value}%`;
+  });
+
+  async function handleFile(file, type) {
+    if (type === "video") {
+      // Some mobile browsers give empty type
+      const looksVideo =
+        file.type.startsWith("video/") ||
+        /\.(mp4|webm|mov|m4v|avi|mkv)$/i.test(file.name);
+      if (!looksVideo) {
+        log("Ugyldig video-fil.", "err");
+        return;
+      }
+      revoke(videoObjectUrl);
+      videoObjectUrl = URL.createObjectURL(file);
+      videoFile = file;
+
+      videoPreview.src = videoObjectUrl;
+      videoPreview.hidden = false;
+      videoDropInner.hidden = true;
+      videoDrop.classList.add("has-media");
+      videoMeta.hidden = false;
+      videoMeta.textContent = "Laster…";
+
+      await new Promise((res) => {
+        videoPreview.onloadedmetadata = res;
+        videoPreview.onerror = res;
+      });
+
+      const dur = videoPreview.duration;
+      if (!Number.isFinite(dur)) {
+        log("Kunne ikke lese videolengde.", "err");
+        videoMeta.textContent = file.name || "video";
+        updateStartState();
+        return;
+      }
+      if (dur > MAX_DURATION_SEC + 0.25) {
+        log(
+          `Video er ${dur.toFixed(1)}s — maks ${MAX_DURATION_SEC}s. Trim først.`,
+          "err"
+        );
+        videoMeta.textContent = `${shortName(file.name)} · ${dur.toFixed(1)}s (for lang)`;
+        videoFile = null;
+        updateStartState();
+        return;
+      }
+
+      videoMeta.textContent = `${shortName(file.name)} · ${dur.toFixed(1)}s · ${videoPreview.videoWidth}×${videoPreview.videoHeight}`;
+      log(`Video lastet: ${dur.toFixed(1)}s`, "ok");
+      updateStartState();
+      // Scroll result into view on mobile after both files later
+    } else {
+      const looksImg =
+        file.type.startsWith("image/") ||
+        /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name);
+      if (!looksImg) {
+        log("Ugyldig bildefil.", "err");
+        return;
+      }
+      revoke(faceObjectUrl);
+      faceObjectUrl = URL.createObjectURL(file);
+      faceFile = file;
+      sourceFace = null;
+
+      facePreview.src = faceObjectUrl;
+      facePreview.hidden = false;
+      faceDropInner.hidden = true;
+      faceDrop.classList.add("has-media");
+      faceMeta.hidden = false;
+      faceMeta.textContent = `${shortName(file.name)} · ${(file.size / 1024).toFixed(0)} KB`;
+      log("Ansiktsbilde lastet.", "ok");
+      updateStartState();
+    }
+  }
+
+  function shortName(name) {
+    if (!name) return "fil";
+    return name.length > 28 ? name.slice(0, 12) + "…" + name.slice(-10) : name;
+  }
+
+  async function ensureModels() {
+    if (modelsReady) return true;
+    if (modelsLoading) {
+      while (modelsLoading) await sleep(100);
+      return modelsReady;
+    }
+    modelsLoading = true;
+    try {
+      if (typeof faceapi === "undefined") {
+        throw new Error("face-api.js lastet ikke (CDN / nettverk).");
+      }
+      setProgress(5, "Laster ansiktsmodeller…");
+      log("Laster ML-modeller…", "info");
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+      ]);
+      modelsReady = true;
+      log("Modeller klare.", "ok");
+      return true;
+    } catch (err) {
+      log(`Modellfeil: ${err.message}`, "err");
+      modelsReady = false;
+      return false;
+    } finally {
+      modelsLoading = false;
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  function detectorOpts() {
+    // Smaller input on mobile = faster
+    const inputSize = isMobile ? 320 : 416;
+    return new faceapi.TinyFaceDetectorOptions({
+      inputSize,
+      scoreThreshold: isMobile ? 0.35 : 0.4,
+    });
+  }
+
+  function landmarksBox(landmarks) {
+    const pts = landmarks.positions;
+    let minX = Infinity,
+      minY = Infinity,
+      maxX = -Infinity,
+      maxY = -Infinity;
+    for (const p of pts) {
+      minX = Math.min(minX, p.x);
+      minY = Math.min(minY, p.y);
+      maxX = Math.max(maxX, p.x);
+      maxY = Math.max(maxY, p.y);
+    }
+    const padX = (maxX - minX) * 0.35;
+    const padY = (maxY - minY) * 0.45;
+    return {
+      x: minX - padX,
+      y: minY - padY * 1.1,
+      w: maxX - minX + padX * 2,
+      h: maxY - minY + padY * 1.8,
+    };
+  }
+
+  function faceOvalPath(ctx, box) {
+    const cx = box.x + box.w / 2;
+    const cy = box.y + box.h / 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, box.w * 0.48, box.h * 0.52, 0, 0, Math.PI * 2);
+  }
+
+  async function prepareSourceFace(imgEl) {
+    const det = await faceapi
+      .detectSingleFace(imgEl, detectorOpts())
+      .withFaceLandmarks();
+    if (!det) throw new Error("Fant ikke ansikt i portrettet. Prøv et klarere bilde.");
+
+    const box = landmarksBox(det.landmarks);
+    const size = Math.max(isMobile ? 192 : 256, Math.ceil(Math.max(box.w, box.h)));
+    const patch = document.createElement("canvas");
+    patch.width = size;
+    patch.height = size;
+    const pctx = patch.getContext("2d");
+
+    pctx.drawImage(imgEl, box.x, box.y, box.w, box.h, 0, 0, size, size);
+
+    pctx.globalCompositeOperation = "destination-in";
+    const g = pctx.createRadialGradient(
+      size / 2,
+      size / 2,
+      size * 0.28,
+      size / 2,
+      size / 2,
+      size * 0.5
+    );
+    g.addColorStop(0, "rgba(0,0,0,1)");
+    g.addColorStop(0.75, "rgba(0,0,0,0.95)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    pctx.fillStyle = g;
+    pctx.fillRect(0, 0, size, size);
+    pctx.globalCompositeOperation = "source-over";
+
+    const sample = pctx.getImageData(size / 2 - 4, size / 2 - 4, 8, 8).data;
+    let r = 0,
+      gch = 0,
+      b = 0,
+      n = 0;
+    for (let i = 0; i < sample.length; i += 4) {
+      r += sample[i];
+      gch += sample[i + 1];
+      b += sample[i + 2];
+      n++;
+    }
+    r /= n;
+    gch /= n;
+    b /= n;
+
+    return {
+      canvas: patch,
+      landmarks: det.landmarks,
+      meanColor: { r, g: gch, b },
+    };
+  }
+
+  function paintSwap(ctx, frameW, frameH, targetLandmarks, src, strength) {
+    const box = landmarksBox(targetLandmarks);
+    const x = Math.max(0, box.x);
+    const y = Math.max(0, box.y);
+    const w = Math.min(box.w, frameW - x);
+    const h = Math.min(box.h, frameH - y);
+    if (w < 8 || h < 8) return;
+
+    let destMean = { r: 128, g: 128, b: 128 };
+    try {
+      const sx = Math.floor(Math.min(frameW - 9, Math.max(0, x + w / 2 - 4)));
+      const sy = Math.floor(Math.min(frameH - 9, Math.max(0, y + h / 2 - 4)));
+      const data = ctx.getImageData(sx, sy, 8, 8).data;
+      let r = 0,
+        g = 0,
+        b = 0,
+        n = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        r += data[i];
+        g += data[i + 1];
+        b += data[i + 2];
+        n++;
+      }
+      destMean = { r: r / n, g: g / n, b: b / n };
+    } catch (_) {
+      /* */
+    }
+
+    const scaleR = destMean.r / (src.meanColor.r || 1);
+    const scaleG = destMean.g / (src.meanColor.g || 1);
+    const scaleB = destMean.b / (src.meanColor.b || 1);
+
+    const tmp = document.createElement("canvas");
+    tmp.width = src.canvas.width;
+    tmp.height = src.canvas.height;
+    const tctx = tmp.getContext("2d");
+    tctx.drawImage(src.canvas, 0, 0);
+    try {
+      const img = tctx.getImageData(0, 0, tmp.width, tmp.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 8) continue;
+        d[i] = Math.min(255, d[i] * scaleR);
+        d[i + 1] = Math.min(255, d[i + 1] * scaleG);
+        d[i + 2] = Math.min(255, d[i + 2] * scaleB);
+      }
+      tctx.putImageData(img, 0, 0);
+    } catch (_) {
+      /* */
+    }
+
+    ctx.save();
+    ctx.globalAlpha = strength;
+    faceOvalPath(ctx, { x, y, w, h });
+    ctx.clip();
+    ctx.drawImage(tmp, x, y, w, h);
+    ctx.restore();
+
+    if (!isMobile) {
+      ctx.save();
+      ctx.globalAlpha = strength * 0.35;
+      ctx.filter = "blur(2px)";
+      faceOvalPath(ctx, { x, y, w, h });
+      ctx.clip();
+      ctx.drawImage(tmp, x, y, w, h);
+      ctx.restore();
+      ctx.filter = "none";
+    }
+  }
+
+  function pickMime() {
+    const candidates = [
+      "video/webm;codecs=vp8",
+      "video/webm;codecs=vp9",
+      "video/webm",
+      "video/mp4",
+    ];
+    for (const m of candidates) {
+      if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m)) {
+        return m;
+      }
+    }
+    return "video/webm";
+  }
+
+  async function runSwap() {
+    if (processing || !videoFile || !faceFile) return;
+    processing = true;
+    updateStartState();
+    setStartButtons(true, "Jobber…");
+
+    stageEmpty.hidden = true;
+    resultVideo.hidden = true;
+    resultActions.hidden = true;
+    processCanvas.hidden = false;
+    progressWrap.hidden = false;
+    setProgress(0, "Starter…");
+    stage?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    if (resultObjectUrl) {
+      revoke(resultObjectUrl);
+      resultObjectUrl = null;
+    }
+    resultBlob = null;
+
+    await requestWakeLock();
+
+    try {
+      const ok = await ensureModels();
+      if (!ok) throw new Error("Kunne ikke laste modeller.");
+
+      setProgress(10, "Analyserer portrett…");
+      if (!facePreview.complete) {
+        await new Promise((r) => {
+          facePreview.onload = r;
+        });
+      }
+      sourceFace = await prepareSourceFace(facePreview);
+      log("Portrett-ansikt funnet.", "ok");
+
+      const workVideo = document.createElement("video");
+      workVideo.src = videoObjectUrl;
+      workVideo.muted = true;
+      workVideo.playsInline = true;
+      workVideo.setAttribute("playsinline", "");
+      workVideo.preload = "auto";
+      await new Promise((res, rej) => {
+        workVideo.onloadedmetadata = res;
+        workVideo.onerror = () => rej(new Error("Video kunne ikke lastes."));
+      });
+
+      // iOS sometimes needs play/pause before seek works
+      try {
+        await workVideo.play();
+        workVideo.pause();
+      } catch (_) {
+        /* */
+      }
+
+      const duration = Math.min(workVideo.duration, MAX_DURATION_SEC);
+      const fps = Number(exportFps.value) || (isMobile ? 12 : 15);
+      const maxH = Number(maxRes.value) || (isMobile ? 480 : 720);
+      const strength = Number(blendStrength.value) / 100;
+
+      let outW = workVideo.videoWidth || 640;
+      let outH = workVideo.videoHeight || 360;
+      if (outH > maxH) {
+        const s = maxH / outH;
+        outW = Math.round(outW * s);
+        outH = Math.round(outH * s);
+      }
+      outW = Math.max(2, outW - (outW % 2));
+      outH = Math.max(2, outH - (outH % 2));
+
+      processCanvas.width = outW;
+      processCanvas.height = outH;
+      const ctx = processCanvas.getContext("2d", { willReadFrequently: true });
+
+      const totalFrames = Math.max(1, Math.floor(duration * fps));
+      const frameInterval = 1 / fps;
+
+      if (typeof MediaRecorder === "undefined") {
+        throw new Error(
+          "MediaRecorder mangler i denne nettleseren. Prøv Chrome/Firefox på Android, eller Safari 18+ / desktop."
+        );
+      }
+
+      const stream = processCanvas.captureStream(fps);
+      const chunks = [];
+      const mime = pickMime();
+      const bitrate = isMobile ? 2_000_000 : 4_000_000;
+
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, {
+          mimeType: mime,
+          videoBitsPerSecond: bitrate,
+        });
+      } catch (_) {
+        recorder = new MediaRecorder(stream);
+      }
+
+      recorder.ondataavailable = (e) => {
+        if (e.data?.size) chunks.push(e.data);
+      };
+
+      const stopped = new Promise((res) => {
+        recorder.onstop = res;
+      });
+      recorder.start(200);
+
+      log(`Prosesserer ${totalFrames} frames @ ${fps} fps (${outW}×${outH})…`, "info");
+
+      let lastBox = null;
+      let missStreak = 0;
+
+      for (let i = 0; i < totalFrames; i++) {
+        const t = Math.min(duration - 0.001, i * frameInterval);
+        await seekVideo(workVideo, t);
+
+        ctx.drawImage(workVideo, 0, 0, outW, outH);
+
+        let detection = null;
+        try {
+          detection = await faceapi
+            .detectSingleFace(processCanvas, detectorOpts())
+            .withFaceLandmarks();
+        } catch (_) {
+          detection = null;
+        }
+
+        if (detection) {
+          lastBox = detection;
+          missStreak = 0;
+          paintSwap(ctx, outW, outH, detection.landmarks, sourceFace, strength);
+        } else if (lastBox && missStreak < 4) {
+          missStreak++;
+          paintSwap(ctx, outW, outH, lastBox.landmarks, sourceFace, strength * 0.9);
+        }
+
+        const pct = 12 + (i / totalFrames) * 82;
+        setProgress(pct, `Frame ${i + 1}/${totalFrames}`);
+
+        if (i % 2 === 0) await sleep(0);
+      }
+
+      setProgress(96, "Koder video…");
+      recorder.stop();
+      await stopped;
+      stream.getTracks().forEach((t) => t.stop());
+
+      const outType = (recorder.mimeType || mime).split(";")[0] || "video/webm";
+      const blob = new Blob(chunks, { type: outType });
+      if (!blob.size) {
+        throw new Error(
+          "Tom video — MediaRecorder feilet. Prøv lavere oppløsning / annen nettleser."
+        );
+      }
+
+      resultBlob = blob;
+      resultObjectUrl = URL.createObjectURL(blob);
+      resultVideo.src = resultObjectUrl;
+      resultVideo.hidden = false;
+      processCanvas.hidden = true;
+      resultActions.hidden = false;
+
+      const ext = outType.includes("mp4") ? "mp4" : "webm";
+      downloadBtn.href = resultObjectUrl;
+      downloadBtn.download = `faceswap-${Date.now()}.${ext}`;
+      downloadBtn.textContent = isMobile ? "Lagre / del" : "Last ned";
+
+      setProgress(100, "Ferdig!");
+      log(`Ferdig · ${(blob.size / 1024 / 1024).toFixed(2)} MB`, "ok");
+      await sleep(400);
+      progressWrap.hidden = true;
+      resultVideo.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (err) {
+      console.error(err);
+      log(err.message || String(err), "err");
+      setProgress(0, "Feilet");
+      stageEmpty.hidden = false;
+      processCanvas.hidden = true;
+      progressWrap.hidden = true;
+    } finally {
+      processing = false;
+      await releaseWakeLock();
+      updateStartState();
+    }
+  }
+
+  function seekVideo(video, time) {
+    return new Promise((res) => {
+      const onSeek = () => {
+        video.removeEventListener("seeked", onSeek);
+        res();
+      };
+      video.addEventListener("seeked", onSeek);
+      try {
+        video.currentTime = time;
+      } catch (_) {
+        video.removeEventListener("seeked", onSeek);
+        res();
+      }
+      // Safety timeout (some mobile browsers stall)
+      setTimeout(() => {
+        video.removeEventListener("seeked", onSeek);
+        res();
+      }, 1500);
+    });
+  }
+
+  async function shareOrDownload(e) {
+    if (!resultBlob) return;
+    // On mobile, prefer Web Share API with file when available
+    if (isMobile && navigator.share && navigator.canShare) {
+      try {
+        const ext = resultBlob.type.includes("mp4") ? "mp4" : "webm";
+        const file = new File([resultBlob], `faceswap.${ext}`, {
+          type: resultBlob.type,
+        });
+        if (navigator.canShare({ files: [file] })) {
+          e.preventDefault();
+          await navigator.share({
+            files: [file],
+            title: "FaceSwap Studio",
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        // fall through to normal download
+      }
+    }
+  }
+
+  function resetAll() {
+    if (processing) return;
+    videoFile = null;
+    faceFile = null;
+    sourceFace = null;
+    resultBlob = null;
+    revoke(videoObjectUrl);
+    revoke(faceObjectUrl);
+    revoke(resultObjectUrl);
+    videoObjectUrl = faceObjectUrl = resultObjectUrl = null;
+
+    videoInput.value = "";
+    faceInput.value = "";
+    if (cameraFaceInput) cameraFaceInput.value = "";
+    videoPreview.removeAttribute("src");
+    videoPreview.load?.();
+    videoPreview.hidden = true;
+    facePreview.removeAttribute("src");
+    facePreview.hidden = true;
+    videoDropInner.hidden = false;
+    faceDropInner.hidden = false;
+    videoDrop.classList.remove("has-media");
+    faceDrop.classList.remove("has-media");
+    videoMeta.hidden = true;
+    faceMeta.hidden = true;
+
+    resultVideo.hidden = true;
+    resultVideo.removeAttribute("src");
+    processCanvas.hidden = true;
+    progressWrap.hidden = true;
+    resultActions.hidden = true;
+    stageEmpty.hidden = false;
+    logEl.innerHTML = "";
+    log("Nullstilt.", "info");
+    updateStartState();
+  }
+
+  startBtn?.addEventListener("click", runSwap);
+  startBtnMobile?.addEventListener("click", runSwap);
+  reprocessBtn?.addEventListener("click", runSwap);
+  resetBtn?.addEventListener("click", resetAll);
+  resetBtnMobile?.addEventListener("click", resetAll);
+  downloadBtn?.addEventListener("click", shareOrDownload);
+
+  // Re-acquire wake lock if tab becomes visible during processing
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && processing) {
+      requestWakeLock();
+    }
+  });
+
+  log(
+    isMobile
+      ? "Mobilmodus: standard 12 fps / 480p. Alt lokalt."
+      : "Klar. Last opp video + ansikt — alt kjører lokalt.",
+    "info"
+  );
+  ensureModels().then((ok) => {
+    if (ok) log("Ansiktsmodeller forhåndslastet.", "ok");
+  });
+})();
+
+  </script>
+</body>
+</html>
